@@ -91,8 +91,8 @@ Once running, interactive documentation is available:
   "keywords": ["steel", "production"],
   "matches": 15,
   "results": [
-    { "id": 1, "data": "..." },
-    { "id": 2, "data": "..." }
+    { "id_co2__emission_data": 1, "data": "..." },
+    { "id_co2__emission_data": 2, "data": "..." }
   ]
 }
 ````
