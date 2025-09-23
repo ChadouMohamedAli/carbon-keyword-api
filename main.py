@@ -41,17 +41,23 @@ def search_keywords_post(request: SearchRequest, db=Depends(get_db_connection)):
     # 1. Build the parameterized query safely.
     # This uses multiple LIKE conditions with % wildcards.
     table_name = os.getenv("TABLE_NAME")  # Consider making this an env var too!
-    query = f"SELECT * FROM {table_name} WHERE "
+    #query = f"SELECT * FROM {table_name} WHERE "
 
     # Create a list of conditions: `KeyBert LIKE %s` for each keyword
     conditions = []
     params = []
+    # For each keyword, we want it to check multiple columns
     for keyword in keywords:
-        conditions.append("LOWER(KeyBert) LIKE %s")
-        params.append(f"%{keyword}%")  # Add wildcards to search for substring matches
+        # group OR conditions for this keyword across all target columns
+        keyword_conditions = []
+        for col in ["k.KeyBert", "k.Code_de_la_catégorie", "k.Nom_base_français", "k.Nom_attribut_français", "k.Tags_français", "ced.scope"]:  # replace with your actual col names
+            keyword_conditions.append(f"LOWER({col}) LIKE %s")
+            params.append(f"%{keyword}%")
+        # Wrap them in parentheses and require all keywords (AND)
+        conditions.append("(" + " OR ".join(keyword_conditions) + ")")
 
-    # Join all conditions with AND and add to the query
-    query += " AND ".join(conditions)
+    # Final query with AND between keywords
+    query = f"SELECT k.*, ced.scope  FROM {table_name} k left join co2__emission_data ced on k.id_co2__emission_data = ced.id WHERE " + " AND ".join(conditions)
 
     # 2. Execute the query with parameters to avoid SQL injection
     try:
